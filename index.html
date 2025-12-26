@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сайт-визитка | Главная</title>
+  <!-- Подключаем jQuery -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <!-- Подключаем библиотеку анимаций -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+  <style>
+    *{
+      margin: 0;  
+      padding: 0;
+      font-family: Times, "Times New Roman", serif;
+    }
+
+    html{
+      background-color: #1a1a2e;
+      background-attachment: scroll;
+      min-height: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Навигационное меню - ФИКСИРОВАННОЕ */
+    .navbar {
+      background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
+      padding: 1rem 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 1000;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+      box-sizing: border-box;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      color: #ffcc00;
+      font-family: Blippo, fantasy;
+      text-decoration: none;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      margin-left: 0;
+    }
+
+    .logo:hover {
+      color: #ffffff;
+      transform: scale(1.05);
+    }
+
+    /* Десктопное меню */
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-links a:hover {
+      color: #ffcc00;
+      background-color: rgba(255, 204, 0, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      background: #ffcc00;
+      left: 50%;
+      bottom: 0;
+      transition: all 0.3s ease;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+      left: 0;
+    }
+
+    /* Бургер-меню */
+    .burger-menu {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      padding: 8px 5px;
+      z-index: 1001;
+      margin-left: -5px;
+      margin-right: auto;
+    }
+
+    .burger-menu span {
+      display: block;
+      width: 25px;
+      height: 3px;
+      background: #ffcc00;
+      margin: 3px 0;
+      transition: 0.3s;
+      border-radius: 2px;
+    }
+
+    /* Мобильное меню */
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      position: fixed;
+      top: 70px;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
+      padding: 20px 0;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(10px);
+      z-index: 999;
+    }
+
+    .mobile-menu.active {
+      display: flex;
+    }
+
+    .mobile-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 0;
+    }
+
+    .mobile-links li {
+      width: 100%;
+    }
+
+    .mobile-links a {
+      display: block;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 1.2rem;
+      padding: 15px 20px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .mobile-links a:hover {
+      background-color: rgba(255, 204, 0, 0.15);
+      color: #ffcc00;
+    }
+
+    .mobile-links a:last-child {
+      border-bottom: none;
+    }
+
+    .burger-menu.active span:nth-child(1) {
+      transform: rotate(-45deg) translate(-5px, 6px);
+    }
+    
+    .burger-menu.active span:nth-child(2) {
+      opacity: 0;
+    }
+    
+    .burger-menu.active span:nth-child(3) {
+      transform: rotate(45deg) translate(-5px, -6px);
+    }
+
+    /* Стили для анимированных элементов */
+    .animated-element {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.6s ease;
+    }
+    
+    .animated-element.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .animated-left {
+      opacity: 0;
+      transform: translateX(-50px);
+      transition: all 0.8s ease;
+    }
+    
+    .animated-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    
+    .animated-right {
+      opacity: 0;
+      transform: translateX(50px);
+      transition: all 0.8s ease;
+    }
+    
+    .animated-right.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    
+    .animated-scale {
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 0.6s ease;
+    }
+    
+    .animated-scale.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .hero-section {
+      flex: 1;
+      padding: 3% 8%; 
+      margin-top: 80px;
+    }
+
+    .hero-title {
+      text-align: justify;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title h1 {
+      width: 98%;
+      text-align: center;
+      font-size: 3rem;
+      color: #ffcc00;
+      font-family: Blippo, fantasy;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-content-wrapper {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 2rem;
+      max-width: 100%;
+    }
+
+    .hero-content {
+      flex: 1.2;
+      max-width: 650px;
+      color: white;
+      margin-left: 2.3rem;
+    }
+
+    .hero-image {
+      flex: 0 auto;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      margin-right: 2.1rem;
+    }
+
+    .hero-image img {
+      width: 480px;
+      height: 280px;
+      border-radius: 20px;
+      object-fit: cover;
+      border: 5px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .description {
+      flex: 1;
+      text-align: justify;
+      font-size: 1.4rem;
+      margin-bottom: 1.3rem;
+      line-height: 1.6;
+      color: #cccccc;
+    }
+
+    .cta-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1rem;
+      flex-wrap: nowrap;
+    }
+
+    .cta-button {
+      display: inline-block;
+      padding: 10px 20px;
+      background: linear-gradient(45deg, #ff007f, #ff4f00);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      white-space: nowrap;
+      border: none;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+      background: linear-gradient(45deg, #ff4f00, #ff007f);
+    }
+
+    .achievements-section {
+      width: 100%;
+      min-height: 60vh; 
+      background-color: #1a1a2e;
+      padding: 3% 0; 
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .achievements-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .section-title h2 {
+      font-size: 2.5rem;
+      color: #ffcc00;
+      font-family: Blippo, fantasy;
+      margin-bottom: 1rem;
+    }
+
+    .section-title p {
+      font-size: 1.2rem;
+      color: #cccccc;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .achievements-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+    }
+
+    .achievement-card {
+      flex: 1 1 300px;
+      max-width: 350px;
+      background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
+      border-radius: 15px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .achievement-icon {
+      width: 180px;
+      height: 180px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      position: relative;
+      z-index: 1;
+    }
+
+    .achievement-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: relative;
+      z-index: 1;
+      border-radius: 15px;
+    }
+
+    .achievement-card:nth-child(3) .achievement-icon img {
+      object-position: center;
+    }
+
+    .achievement-title {
+      font-family: trebuchet ms;
+      font-size: 1.5rem;
+      color: #ffcc00;
+      margin-bottom: 1rem;
+      font-weight: bold;
+    }
+
+    .achievement-description {
+      font-size: 1rem;
+      color: #cccccc;
+      line-height: 1.6;
+    }
+
+    .achievement-card:nth-child(2) .achievement-description {
+      margin-top: 2.5rem; 
+    }
+
+    /* Стили для секции "Технологии" */
+    .technologies-section {
+      width: 100%;
+      min-height: 100vh;
+      background-color: #0f3460;
+      padding: 5% 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .technologies-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .technologies-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .technology-card {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      border-radius: 15px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .technology-icon {
+      width: 200px;
+      height: 200px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .technology-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .technology-title {
+      font-family: trebuchet ms;
+      font-size: 1.5rem;
+      color: #ffcc00;
+      margin-bottom: 1rem;
+      font-weight: bold;
+    }
+
+    .technology-description {
+      font-size: 1rem;
+      color: #cccccc;
+      line-height: 1.6;
+    }
+
+    .technology-card:nth-child(2) .technology-description {
+      margin-top: 2.5rem; 
+    }
+
+    .technology-card:nth-child(3) .technology-description {
+      margin-top: 2.5rem; 
+    }
+
+    .technology-card:nth-child(4) .technology-description {
+      margin-top: 2.5rem; 
+    }
+
+    .technology-card:nth-child(6) .technology-description {
+      margin-top: 2.5rem; 
+    }
+
+    .feedback-section {
+      width: 100%;
+      min-height: 100vh;
+      background-color: #1a1a2e;
+      padding: 5% 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .feedback-container {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .feedback-form {
+      background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
+      border-radius: 20px;
+      padding: 3rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      margin-top: 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.8rem;
+    }
+
+    .form-group label {
+      display: block;
+      color: #ffcc00;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      font-weight: bold;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 1rem;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      background-color: rgba(255, 255, 255, 0.05);
+      color: #959594c6;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #ffcc00;
+      box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.2);
+    }
+
+    .form-group textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .rating-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .rating-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      padding: 0.5rem;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .rating-label:hover {
+      background-color: transparent;
+    }
+
+    .rating-input {
+      display: none;
+    }
+
+    .rating-star {
+      font-size: 2rem;
+      color: #666;
+      transition: all 0.3s ease;
+    }
+
+    .rating-input:checked ~ .rating-star,
+    .rating-label:hover .rating-star {
+      color: #ffcc00;
+      transform: scale(1.2);
+    }
+
+    .rating-text {
+      font-size: 0.9rem;
+      color: #cccccc;
+      margin-top: 0.3rem;
+    }
+
+    .submit-button {
+      width: 100%;
+      padding: 1.2rem;
+      background: linear-gradient(45deg, #ff007f, #ff4f00);
+      color: #ffffff;
+      border: none;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1.2rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+
+    .submit-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+      background: linear-gradient(45deg, #ff4f00, #ff007f);
+    }
+
+    .submit-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .success-message {
+      text-align: center;
+      padding: 2rem;
+      background: linear-gradient(135deg, rgba(15, 52, 96, 0.9) 0%, rgba(26, 26, 46, 0.9) 100%);
+      border-radius: 15px;
+      margin-top: 2rem;
+      display: none;
+    }
+
+    .success-message h3 {
+      color: #ffcc00;
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .success-message p {
+      color: #cccccc;
+      font-size: 1.1rem;
+    }
+
+    /* Анимация таракана */
+    .roach {
+      position: absolute;
+      width: 100px;
+      height: 90px;
+      z-index: 10;
+      animation: runAround 20s linear infinite;
+      pointer-events: none;
+    }
+    
+    .roach img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.5));
+    }
+    
+    @keyframes runAround {
+      0% {
+        top: 10%;
+        left: -50px;
+        transform: rotate(0deg);
+      }
+      10% {
+        top: 20%;
+        left: 20%;
+        transform: rotate(30deg);
+      }
+      20% {
+        top: 40%;
+        left: 40%;
+        transform: rotate(60deg);
+      }
+      30% {
+        top: 60%;
+        left: 60%;
+        transform: rotate(90deg);
+      }
+      40% {
+        top: 80%;
+        left: 80%;
+        transform: rotate(120deg);
+      }
+      50% {
+        top: 70%;
+        left: 90%;
+        transform: rotate(180deg);
+      }
+      60% {
+        top: 50%;
+        left: 70%;
+        transform: rotate(240deg);
+      }
+      70% {
+        top: 30%;
+        left: 50%;
+        transform: rotate(300deg);
+      }
+      80% {
+        top: 20%;
+        left: 30%;
+        transform: rotate(330deg);
+      }
+      90% {
+        top: 10%;
+        left: 10%;
+        transform: rotate(360deg);
+      }
+      100% {
+        top: 10%;
+        left: -50px;
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Прогресс бар для скролла */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 3px;
+      background: linear-gradient(90deg, #ff007f, #ff4f00, #ffcc00);
+      z-index: 1001;
+      transition: width 0.3s ease;
+    }
+
+    /* Кнопка "Наверх" */
+    .back-to-top {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(45deg, #ff007f, #ff4f00);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      z-index: 999;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+    
+    .back-to-top.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .back-to-top:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Адаптация для телефонов (до 768px) */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 1rem 5%;
+        position: fixed;
+        height: 70px;
+      }
+      
+      .nav-links {
+        display: none;
+      }
+      
+      .burger-menu {
+        display: flex;
+        margin-left: -8px;
+        padding: 8px 8px;
+      }
+      
+      .logo {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        margin: 0;
+        font-size: 1.6rem;
+      }
+      
+      .hero-section {
+        padding: 5% 5%;
+        margin-top: 70px;
+      }
+      
+      .hero-title h1 {
+        font-size: 1.8rem;
+        width: 100%;
+        text-align: center;
+        line-height: 1.3;
+      }
+      
+      .hero-content-wrapper {
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+      
+      .hero-content {
+        flex: 1;
+        max-width: 100%;
+        margin-left: 0;
+        width: 100%;
+      }
+      
+      .hero-image {
+        flex: 1;
+        justify-content: center;
+        margin-right: 0;
+        margin-top: 1rem;
+        width: 100%;
+      }
+      
+      .hero-image img {
+        width: 100%;
+        max-width: 400px;
+        height: auto;
+        aspect-ratio: 16/9;
+      }
+      
+      .description {
+        font-size: 1.1rem;
+        text-align: left;
+        padding: 0 5px;
+      }
+      
+      .cta-wrapper {
+        justify-content: center;
+        margin-top: 1.5rem;
+      }
+      
+      .cta-button {
+        padding: 12px 25px;
+        font-size: 1.1rem;
+      }
+      
+      .achievements-section {
+        padding: 8% 0;
+        min-height: auto;
+      }
+      
+      .achievements-container {
+        padding: 0 15px;
+      }
+      
+      .section-title h2 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+      }
+      
+      .section-title p {
+        font-size: 1rem;
+      }
+      
+      .achievements-grid {
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+      }
+      
+      .achievement-card {
+        flex: 1 1 100%;
+        max-width: 90%;
+        padding: 1.8rem;
+      }
+      
+      .achievement-icon {
+        width: 180px;
+        height: 180px;
+        margin-bottom: 1.5rem;
+        border-radius: 18px;
+        border-width: 4px;
+      }
+      
+      .achievement-icon img {
+        border-radius: 15px;
+      }
+      
+      .achievement-title {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+      }
+      
+      .achievement-description {
+        font-size: 1.05rem;
+        line-height: 1.7;
+      }
+      
+      .achievement-card:nth-child(2) .achievement-description {
+        margin-top: 0;
+      }
+      
+      .technologies-section {
+        padding: 8% 0;
+        min-height: auto;
+      }
+      
+      .technologies-container {
+        padding: 0 15px;
+      }
+      
+      .technologies-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      
+      .technology-card {
+        padding: 1.8rem;
+      }
+      
+      .technology-icon {
+        width: 180px;
+        height: 180px;
+        margin-bottom: 1.5rem;
+        border-radius: 50%;
+        border-width: 4px;
+      }
+      
+      .technology-title {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+      }
+      
+      .technology-description {
+        font-size: 1.05rem;
+        line-height: 1.7;
+      }
+      
+      .technology-card:nth-child(2) .technology-description,
+      .technology-card:nth-child(3) .technology-description,
+      .technology-card:nth-child(4) .technology-description,
+      .technology-card:nth-child(6) .technology-description {
+        margin-top: 0;
+      }
+
+      .feedback-form {
+        padding: 1.5rem;
+      }
+      
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        padding: 0.8rem;
+      }
+      
+      .rating-group {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      
+      .rating-label {
+        padding: 0.3rem;
+      }
+      
+      .rating-star {
+        font-size: 1.8rem;
+      }
+      
+      .submit-button {
+        padding: 1rem;
+      }
+      
+      .back-to-top {
+        bottom: 20px;
+        right: 20px;
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
+      }
+      
+      .roach {
+        width: 60px;
+        height: 50px;
+        animation: runAroundMobile 25s linear infinite;
+      }
+      
+      @keyframes runAroundMobile {
+        0% {
+          top: 5%;
+          left: -50px;
+          transform: rotate(0deg);
+        }
+        20% {
+          top: 15%;
+          left: 25%;
+          transform: rotate(60deg);
+        }
+        40% {
+          top: 40%;
+          left: 60%;
+          transform: rotate(120deg);
+        }
+        60% {
+          top: 70%;
+          left: 90%;
+          transform: rotate(180deg);
+        }
+        80% {
+          top: 50%;
+          left: 40%;
+          transform: rotate(240deg);
+        }
+        100% {
+          top: 5%;
+          left: -50px;
+          transform: rotate(360deg);
+        }
+      }
+    }
+    
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .technologies-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .technology-icon {
+        width: 160px;
+        height: 160px;
+      }
+      
+      .achievement-icon {
+        width: 160px;
+        height: 160px;
+      }
+      
+      .hero-title h1 {
+        font-size: 2.5rem;
+      }
+      
+      .description {
+        font-size: 1.2rem;
+      }
+      
+      .feedback-form {
+        padding: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Прогресс бар скролла -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+  
+  <!-- Кнопка "Наверх" -->
+  <div class="back-to-top" id="backToTop">↑</div>
+  
+  <!-- Навигационное меню -->
+  <nav class="navbar">
+    <a href="#home" class="logo">Бригада 1501</a>
+    
+    <!-- Десктопное меню -->
+    <ul class="nav-links">
+      <li><a href="#home">Главная</a></li>
+      <li><a href="#achievements">Наши достижения</a></li>
+      <li><a href="#technologies">Технологии</a></li>
+      <li><a href="#feedback">Оставить отзыв</a></li>
+      <li><a href="https://t.me/lera_lgr">Связаться</a></li>
+    </ul>
+    
+    <!-- Бургер-меню -->
+    <div class="burger-menu" id="burgerMenu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <ul class="mobile-links">
+      <li><a href="#home" class="mobile-link">Главная</a></li>
+      <li><a href="#achievements" class="mobile-link">Наши достижения</a></li>
+      <li><a href="#technologies" class="mobile-link">Технологии</a></li>
+      <li><a href="#feedback" class="mobile-link">Оставить отзыв</a></li>
+      <li><a href="https://t.me/lera_lgr" class="mobile-link">Связаться</a></li>
+    </ul>
+  </div>
+
+  <section class="hero-section" id="home">
+    <div class="hero-title">
+      <h1 class="animated-element">Мы 1501 — бригада по истреблению нежелаемых домашних питомцев</h1>
+    </div>
+
+    <div class="hero-content-wrapper">
+      <div class="hero-content animated-left">
+        <p class="description">
+          Мы — команда блока 1501, уже не первый год занимаемся охотой на маленьких проказников, которые доставляют бытовые неудобства жителям общежития №4 БГУИЯ. Как опытные тараканоловы, мы используем большое разнообразие методов борьбы с насекомыми — от хлопка тапком до новомодных средств бытовой химии.
+        </p>
+        <div class="cta-wrapper">
+          <a href="https://t.me/lera_lgr" class="cta-button">Связаться с нами</a>
+        </div>
+      </div>
+
+      <div class="hero-image animated-right">
+        <img src="photo_2025-10-22_12-16-29.jpg"
+             alt="Фото команды 1501">
+      </div>
+    </div>
+  </section>
+  
+  <!-- Секция достижений -->
+  <section class="achievements-section" id="achievements">
+    <div class="roach">
+      <img src="roach.png" alt="Таракан">
+    </div>
+
+    <div class="achievements-container">
+      <div class="section-title">
+        <h2 class="animated-element">Наши достижения</h2>
+      </div>
+      
+      <div class="achievements-grid">
+        <div class="achievement-card animated-scale">
+          <div class="achievement-icon">
+            <img src="tarakani.jpg" alt="Ликвидация гнезда">
+          </div>
+          <h3 class="achievement-title">Ликвидация тараканьего гнезда</h3>
+          <p class="achievement-description">Успешно уничтожили крупнейшее гнездо тараканов в общежитии №4, которое существовало более 2 месяцев летних каникул. Операция заняла всего 4 дня.</p>
+        </div>
+        <div class="achievement-card animated-scale">
+          <div class="achievement-icon">
+            <img src="speed.jpg" alt="Рекорд скорости">
+          </div>
+          <h3 class="achievement-title">Рекорд скорости</h3>
+          <p class="achievement-description">Установили рекорд по скорости нейтрализации насекомых - 15 тараканов за 1 минуту с использованием специальной методики 🩴.</p>
+        </div>
+        
+        <div class="achievement-card animated-scale">
+          <div class="achievement-icon">
+            <img src="protection.jpg" alt="Защита">
+          </div>
+          <h3 class="achievement-title">Защита от повторного заселения</h3>
+          <p class="achievement-description">Разработали эффективную систему профилактики, которая предотвращает повторное заселение насекомых на срок до 3 месяцев.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Секция технологий -->
+  <section class="technologies-section" id="technologies">
+    <div class="technologies-container">
+      <div class="section-title">
+        <h2 class="animated-element">Технологии, которыми мы владеем</h2>
+      </div>
+      
+      <div class="technologies-grid">
+        <div class="technology-card animated-element">
+          <div class="technology-icon">
+            <img src="1страхjpg.jpg" alt="Психдавление">
+          </div>
+          <h3 class="technology-title">Психологическое давление</h3>
+          <p class="technology-description">Создаем невыносимые условия для тараканов с помощью постоянного шума, вибраций и света. Нарушаем их естественные циклы активности, заставляя покидать обжитые территории. Метод безопасен для людей и животных.</p>
+        </div>
+        
+        <div class="technology-card animated-element">
+          <div class="technology-icon">
+            <img src="maxresdefault.jpg" alt="Тапок">
+          </div>
+          <h3 class="technology-title">Сила тапка</h3>
+          <p class="technology-description">Применяем исключительно натуральный метод удара простым тапком, без использования различных химических средств. Руководствуемся смекалкой, ловкостью и силой.</p>
+        </div>
+        
+        <div class="technology-card animated-element">
+          <div class="technology-icon">
+            <img src="гель.jpg" alt="Гель">
+          </div>
+          <h3 class="technology-title">Гелевые приманки</h3>
+          <p class="technology-description">Применяем современные гелевые приманки с аттрактантами. Тараканы поедают гель и разносят яд по колонии, вызывая цепную реакцию. Эффективен для полного уничтожения гнезд.</p>
+        </div>
+        
+        <div class="technology-card animated-element">
+          <div class="technology-icon">
+            <img src="порошокjpg.jpg" alt="Порошок">
+          </div>
+          <h3 class="technology-title">Использование порошков</h3>
+          <p class="technology-description">Используем инсектицидные порошки на основе борной кислоты и других активных веществ. Наносим в труднодоступные места. После обработки рекомендуется покинуть помещение на 2-3 часа для полного оседания порошка.</p>
+        </div>
+        
+        <div class="technology-card animated-element">
+          <div class="technology-icon">
+            <img src="дихлофосы.jpg" alt="дихлофосы">
+          </div>
+          <h3 class="technology-title">Использование дихлофосов</h3>
+          <p class="technology-description">Применяем аэрозольные средства мгновенного действия для экстренной дезинсекции. Обрабатываем основные пути перемещения насекомых. После использования обязательно проветривание помещения в течение 4-6 часов.</p>
+        </div>
+        
+        <div class="technology-card animated-element">
+          <div class="technology-icon">
+            <img src="денисюк.jpg" alt="Комбо">
+          </div>
+          <h3 class="technology-title">Комбо-захват</h3>
+          <p class="technology-description">Собственная разработка Денисюк Дарьи, включает в себя следующую комбинацию действий: удар тапком, когда враг почти повержен добиваем его вспышкой дихлофоса, после этого избавляемся от таракана смывом в унитаз.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="feedback-section" id="feedback">
+    <div class="feedback-container">
+      <div class="section-title">
+        <h2 class="animated-element">Оставить отзыв о нашей работе</h2>
+      </div>
+      
+      <form id="feedbackForm" class="feedback-form animated-scale">
+        <div class="form-group">
+          <label for="name">Ваше имя</label>
+          <input type="text" id="name" name="name" required placeholder="Введите ваше имя">
+        </div>
+        
+        <div class="form-group">
+          <label for="email">Электронная почта</label>
+          <input type="email" id="email" name="email" placeholder="example@email.com">
+        </div>
+        
+        <div class="form-group">
+          <label for="room">Номер блока</label>
+          <input type="text" id="room" name="room" placeholder="Например: 1501">
+        </div>
+        
+        <div class="form-group">
+          <label for="service_type">Тип услуги </label>
+          <select id="service_type" name="service_type" required>
+            <option value="">Выберите тип услуги</option>
+            <option value="emergency">Экстренная помощь</option>
+            <option value="prevention">Профилактика</option>
+            <option value="consultation">Консультация</option>
+            <option value="other">Другое</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Оценка работы бригады </label>
+          <div class="rating-group">
+            <label class="rating-label">
+              <input type="radio" class="rating-input" name="rating" value="1" required>
+              <span class="rating-star">★</span>
+              <span class="rating-text">1</span>
+            </label>
+            <label class="rating-label">
+              <input type="radio" class="rating-input" name="rating" value="2">
+              <span class="rating-star">★</span>
+              <span class="rating-text">2</span>
+            </label>
+            <label class="rating-label">
+              <input type="radio" class="rating-input" name="rating" value="3">
+              <span class="rating-star">★</span>
+              <span class="rating-text">3</span>
+            </label>
+            <label class="rating-label">
+              <input type="radio" class="rating-input" name="rating" value="4">
+              <span class="rating-star">★</span>
+              <span class="rating-text">4</span>
+            </label>
+            <label class="rating-label">
+              <input type="radio" class="rating-input" name="rating" value="5">
+              <span class="rating-star">★</span>
+              <span class="rating-text">5</span>
+            </label>
+            <label class="rating-label">
+              <input type="radio" class="rating-input" name="rating" value="5">
+              <span class="rating-star">★</span>
+              <span class="rating-text">6</span>
+            </label>
+            <label class="rating-label">
+              <input type="radio" class="rating-input" name="rating" value="5">
+              <span class="rating-star">★</span>
+              <span class="rating-text">7</span>
+            </label>
+            <label class="rating-label">
+              <input type="radio" class="rating-input" name="rating" value="5">
+              <span class="rating-star">★</span>
+              <span class="rating-text">8</span>
+            </label>
+            <label class="rating-label">
+              <input type="radio" class="rating-input" name="rating" value="5">
+              <span class="rating-star">★</span>
+              <span class="rating-text">9</span>
+            </label>
+            <label class="rating-label">
+              <input type="radio" class="rating-input" name="rating" value="5">
+              <span class="rating-star">★</span>
+              <span class="rating-text">10</span>
+            </label>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="experience">Ваш опыт работы с нами </label>
+          <textarea id="experience" name="experience" required placeholder="Опишите ваш опыт взаимодействия с бригадой 1501. Что вам понравилось? Что можно улучшить?"></textarea>
+        </div>
+        
+        <input type="hidden" name="form_source" value="Бригада 1501 - Сайт">
+        
+        <button type="submit" class="submit-button" id="submitButton">
+          Отправить отзыв
+        </button>
+      </form>
+      
+      <div id="successMessage" class="success-message">
+        <h3>Спасибо за ваш отзыв!</h3>
+        <p>Ваш отзыв успешно отправлен. Мы ценим ваше мнение и обязательно учтем его в нашей работе.</p>
+        <p>Бригада 1501 благодарит вас за обратную связь!</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    $(document).ready(function() {
+      function checkScroll() {
+        $('.animated-element, .animated-left, .animated-right, .animated-scale').each(function() {
+          const element = $(this);
+          const elementTop = element.offset().top;
+          const elementBottom = elementTop + element.outerHeight();
+          const viewportTop = $(window).scrollTop();
+          const viewportBottom = viewportTop + $(window).height();
+          
+          if (elementBottom > viewportTop && elementTop < viewportBottom) {
+            element.addClass('visible');
+          }
+        });
+      }
+      
+      checkScroll();
+      
+      $(window).on('scroll', checkScroll);
+      
+      $('a[href^="#"]').on('click', function(e) {
+        // Исключаем внешние ссылки
+        if (this.href.includes('t.me')) return;
+        
+        e.preventDefault();
+        
+        const target = $(this.hash);
+        if (target.length) {
+          const menuHeight = $('.navbar').outerHeight();
+          
+          $('html, body').animate({
+            scrollTop: target.offset().top - menuHeight
+          }, 800, 'swing');
+          
+          // Закрытие мобильного меню после клика
+          if ($(window).width() <= 768) {
+            $('#mobileMenu').removeClass('active');
+            $('#burgerMenu').removeClass('active');
+            $('body').css('overflow', '');
+          }
+        }
+      });
+      
+      // ========== БУРГЕР-МЕНЮ ==========
+      $('#burgerMenu').on('click', function(e) {
+        e.stopPropagation();
+        $(this).toggleClass('active');
+        $('#mobileMenu').toggleClass('active');
+        
+        if ($('#mobileMenu').hasClass('active')) {
+          $('body').css('overflow', 'hidden');
+        } else {
+          $('body').css('overflow', '');
+        }
+      });
+      
+      // Закрытие при клике вне меню
+      $(document).on('click', function(e) {
+        if (!$(e.target).closest('#burgerMenu, #mobileMenu').length) {
+          $('#burgerMenu').removeClass('active');
+          $('#mobileMenu').removeClass('active');
+          $('body').css('overflow', '');
+        }
+      });
+      
+      // Закрытие при клике на ссылку в мобильном меню
+      $('.mobile-link').on('click', function() {
+        // Для внешних ссылок сразу закрываем меню
+        if (this.href.includes('t.me')) {
+          $('#mobileMenu').removeClass('active');
+          $('#burgerMenu').removeClass('active');
+          $('body').css('overflow', '');
+          return;
+        }
+        
+        $('#mobileMenu').removeClass('active');
+        $('#burgerMenu').removeClass('active');
+        $('body').css('overflow', '');
+      });
+      
+      // ========== ПРОГРЕСС БАР СКРОЛЛА ==========
+      function updateScrollProgress() {
+        const windowHeight = $(window).height();
+        const documentHeight = $(document).height();
+        const scrollTop = $(window).scrollTop();
+        const progress = (scrollTop / (documentHeight - windowHeight)) * 100;
+        
+        $('#scrollProgress').css('width', progress + '%');
+      }
+      
+      $(window).on('scroll', updateScrollProgress);
+      updateScrollProgress();
+      
+      // ========== КНОПКА "НАВЕРХ" ==========
+      function toggleBackToTop() {
+        if ($(window).scrollTop() > 300) {
+          $('#backToTop').addClass('visible');
+        } else {
+          $('#backToTop').removeClass('visible');
+        }
+      }
+      
+      $('#backToTop').on('click', function() {
+        $('html, body').animate({
+          scrollTop: 0
+        }, 800, 'swing');
+      });
+      
+      $(window).on('scroll', toggleBackToTop);
+      toggleBackToTop();
+      
+      // ========== АНИМАЦИЯ КАРТОЧЕК ПРИ НАВЕДЕНИИ ==========
+      $('.achievement-card, .technology-card').on('mouseenter', function() {
+        $(this).addClass('animate__animated animate__pulse');
+      }).on('mouseleave', function() {
+        $(this).removeClass('animate__animated animate__pulse');
+      });
+      
+      // ========== ФОРМА ОБРАТНОЙ СВЯЗИ ==========
+      $('#feedbackForm').on('submit', async function(e) {
+        e.preventDefault();
+        
+        const originalText = $('#submitButton').text();
+        $('#submitButton')
+          .text('Отправка...')
+          .prop('disabled', true);
+        
+        try {
+          const formData = new FormData(this);
+          const response = await fetch(this.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+              'Accept': 'application/json'
+            }
+          });
+          
+          if (response.ok) {
+            // Анимация успешной отправки
+            $('#feedbackForm').fadeOut(400, function() {
+              $('#successMessage').fadeIn(600).addClass('animate__animated animate__fadeIn');
+            });
+            
+            // Сброс формы
+            $(this).trigger('reset');
+            
+            // Прокрутка к сообщению об успехе
+            $('html, body').animate({
+              scrollTop: $('#successMessage').offset().top - 100
+            }, 800);
+          } else {
+            throw new Error('Ошибка отправки формы');
+          }
+        } catch (error) {
+          console.error('Ошибка:', error);
+          alert('Произошла ошибка при отправке формы. Пожалуйста, попробуйте еще раз.');
+        } finally {
+          $('#submitButton')
+            .text(originalText)
+            .prop('disabled', false);
+        }
+      });
+      
+      // ========== ОБРАБОТКА ЗВЕЗД РЕЙТИНГА ==========
+      $('.rating-input').on('change', function() {
+        const rating = $(this).val();
+        const stars = $(this).closest('.rating-group').find('.rating-star');
+        
+        stars.each(function(index) {
+          if (index < rating) {
+            $(this).css('color', '#ffcc00');
+          } else {
+            $(this).css('color', '#666');
+          }
+        });
+      });
+      
+      // ========== АНИМАЦИЯ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ ==========
+      // Показываем элементы с небольшой задержкой
+      setTimeout(function() {
+        $('.hero-title h1, .hero-content, .hero-image').addClass('visible');
+      }, 300);
+      
+      // ========== ИЗМЕНЕНИЕ НАВБАРА ПРИ СКРОЛЛЕ ==========
+      $(window).on('scroll', function() {
+        if ($(this).scrollTop() > 50) {
+          $('.navbar').css({
+            'padding': '0.7rem 8%',
+            'box-shadow': '0 8px 25px rgba(0, 0, 0, 0.4)'
+          });
+        } else {
+          $('.navbar').css({
+            'padding': '1rem 8%',
+            'box-shadow': '0 5px 20px rgba(0, 0, 0, 0.3)'
+          });
+        }
+      });
+      
+      // ========== АНИМАЦИЯ КНОПОК ==========
+      $('.cta-button, .submit-button').on('mouseenter', function() {
+        $(this).addClass('animate__animated animate__rubberBand');
+      }).on('mouseleave', function() {
+        $(this).removeClass('animate__animated animate__rubberBand');
+      });
+    });
+  </script>
+</body>
+</html>
